@@ -44,6 +44,51 @@ Bit 1 of the select is the library (0 the seven-track cells, 1 the PDK's), bit 0
 structure (0 the shmoo, 1 the rings); on the die each pair sits in one column, the 7T
 tile below its PDK twin.
 
+## What the two seven-track tiles test
+
+The question behind the tile is whether a cell library drawn on seven metal tracks, rather
+than the PDK's nine, makes working logic on this process, and how fast it runs. A
+seven-track cell is smaller because its transistors are smaller, so the worry is speed and
+the margins that come with it, not just function.
+
+**The shmoo** asks whether the library's flip-flop and latch keep working as the clock gets
+faster. It makes its own clock on the tile from a ring oscillator, so no pin or host limits
+how fast the test runs, and it can step that clock through a range of speeds. At each speed
+it clocks a few test paths: a flop driving a chain of inverters into another flop, to find
+the speed at which the data arrives too late (the setup limit); a flop driving a flop whose
+clock arrives a little later, to see whether the data races past it (the hold margin); a
+latch in the same arrangement; and two small shift registers running the same pattern,
+compared with each other, as a plain "does logic still work here" check. Every check sets
+a sticky flag the first time it fails, and the host reads the flags after each run. The
+speed at which a flag first sets is that path's limit, and the collection of limits is the
+map the tile is named after. It also reports the speed of its own clock, so every limit
+comes out in real time units.
+
+**The ring oscillator tile** asks how fast each kind of gate switches. A ring oscillator is
+a loop of an odd number of inverting stages that oscillates by itself, and its frequency
+is set by the delay of one stage. The tile holds one such ring for each kind of cell in the
+library (the inverter, the NAND and NOR gates, the and-or-invert and or-and-invert gates, the
+multiplexer, the exclusive-or) at several lengths, divides the ring's frequency down to a
+rate the demo board can count, and puts it on a pin. Counting one ring at a time gives the
+delay of each gate type, which is the number a timing model or a comparison with the PDK's
+cells rests on. Fitting a line through a ring's lengths also separates the gate's own delay
+from the overhead of the loop.
+
+## Why the PDK copies
+
+The same two designs are on the tile again, in slots 2 and 3, built from the PDK's own
+standard cells. They are the control group. The seven-track numbers alone cannot tell a
+property of the library from a property of the process on the day it was made, of the
+particular die, of the supply or the temperature on the bench, or of the method itself.
+Measuring the PDK's cells on the same die, at the same moment, with the same host and the
+same counter removes all of that: whatever differs between a seven-track ring and its PDK
+twin is the library. The PDK tiles also calibrate the method, since the PDK's cells have
+timing models the foundry stands behind, so the measured delays of its rings and the
+limits of its flops can be checked against what the models predict; if those agree, the
+same measurements of the seven-track cells can be trusted. (The PDK shmoo had to be
+reduced to fit its larger flip-flop in the same area, so only the paths it shares with the
+seven-track one are compared.)
+
 ## How to test
 
 Each repository's `host/` directory has the host program: a MicroPython class that runs on
