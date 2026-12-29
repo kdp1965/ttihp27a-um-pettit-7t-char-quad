@@ -1,0 +1,16 @@
+nix-shell /Users/Ken2/projects/tiny_tapeout/librelane-3.1.0rc1/shell.nix --run "export PDK_ROOT=/Users/Ken2/projects/fossi/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ PDK=ihp-sg13cmos5l PATH=\$PATH:/Users/Ken2/projects/tiny_tapeout/ttihp27a/ttihp27a-um-pettit-flying-prisms/.venv-tt/bin GIT_PYTHON_REFRESH=quiet GIT_PYTHON_GIT_EXECUTABLE=/opt/homebrew/bin/git; GIT_PYTHON_REFRESH=quiet GIT_PYTHON_GIT_EXECUTABLE=/opt/homebrew/bin/git PDK_ROOT=/Users/Ken2/projects/fossi/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ /Users/Ken2/projects/tiny_tapeout/ttihp27a/ttihp27a-um-pettit-flying-prisms/.venv-tt/bin/python build.py lvs" 2>&1 | tee lvs.log
+warning: Git tree '/Users/Ken2/projects/tiny_tapeout/librelane-3.1.0rc1' has uncommitted changes
+warning: Using 'builtins.derivation' to create a derivation named 'devshell-env.bash' that references the store path '/nix/store/460wz94qcqn38ba14jmkvsfc88lzg49v-source' without a proper context. The resulting derivation will not have a correct store reference, so this is unreliable and may stop working in the future.
+ena                                        |ena                                        
+uio_in[4]                                  |uio_in[4]                                  
+uio_in[2]                                  |uio_in[2]                                  
+uio_in[3]                                  |uio_in[3]                                  
+uio_in[5]                                  |uio_in[5]                                  
+uio_in[6]                                  |uio_in[6]                                  
+uio_in[7]                                  |uio_in[7]                                  
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes tt_um_pettit_micro_quad and tt_um_pettit_micro_quad are equivalent.
+Final result: Circuits match uniquely.
+.
+LVS tt_um_pettit_micro_quad: MATCH (/Users/Ken2/projects/tiny_tapeout/ttihp27a/ttihp27a-um-pettit-micro-quad/harden/lvs/lvs.rpt)

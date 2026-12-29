@@ -1,0 +1,21 @@
+{
+  "top": "tt_um_pettit_micro_quad",
+  "container_run": "build/ihp-sg13cmos5l/tt_um_microtile_container/src/runs/c1",
+  "container_metrics": {
+    "route__drc_errors": 0,
+    "magic__drc_error__count": 0,
+    "magic__illegal_overlap__count": 0,
+    "design__lvs_error__count": 0,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0,
+    "design__power_grid_violation__count": 0,
+    "timing__setup_vio__count": 0,
+    "timing__hold_vio__count": 0
+  },
+  "slots": {
+    "0": "tt_um_pettit_shmoo_7t",
+    "1": "tt_um_pettit_ringosc_7t",
+    "2": "tt_um_pettit_ringosc",
+    "3": "tt_um_pettit_microcpu_7t"
+  }
+}

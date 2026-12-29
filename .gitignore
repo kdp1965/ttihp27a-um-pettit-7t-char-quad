@@ -1,0 +1,19 @@
+# the local build (runs, views, the assembled tile before promotion, logs)
+harden/build/
+harden/out/
+harden/lvs/
+harden/precheck_tmp/
+harden/*.log
+# the PDK overlay (make -C harden pdk)
+pdk/
+# the bench
+test/sim_build/
+test/results.xml
+test/*.fst
+test/*.vcd
+test/gate_level_netlist.v
+test/*.log
+__pycache__/
+.DS_Store
+# a local symlink to a tt-support-tools checkout with the micro tile container (README)
+tt
