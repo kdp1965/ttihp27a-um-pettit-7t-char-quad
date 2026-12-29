@@ -2,10 +2,10 @@
 project:
   title:        "Characterizing the sg13cmos5l7t library: four micro tiles against the PDK's cells"
   author:       "Ken Pettit"
-  discord:      ""
-  description:  "A 1x1 tile holding four micro tiles in the shuttle's generic container: the shmoo (the flop and the latch at speed) and ring oscillators of every cell type, each in Michael Bell's seven-track cells and in the PDK's; uio_in[1:0] selects one: bit 1 the library (0 7T, 1 PDK), bit 0 the structure (0 shmoo, 1 rings)"
+  discord:      "busy_courgette_50064"
+  description:  "Four micro-tiles for testing Michael Bell's seven-track cells."
   language:     "Verilog"
-  clock_hz:     0            # the rings and the shmoos clock themselves; clk only steps the shmoos' command register
+  clock_hz:     1000000            # the rings and the shmoos clock themselves; clk steps the shmoos' command register and times the rings' start (the micro tiles were hardened at 20 MHz, the container at 50 MHz; the host programs pulse it by hand)
 
   # How many tiles your design occupies? A single tile is about 167x108 uM.
   tiles: "1x1"
