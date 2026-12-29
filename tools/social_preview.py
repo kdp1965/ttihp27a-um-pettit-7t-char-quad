@@ -84,7 +84,7 @@ svg = """<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/
 <g class="m b" font-size="15">
   <rect x="72" y="528" width="236" height="36" rx="9" fill="#101a33" stroke="#2a3a66"/><text x="86" y="551" xml:space="preserve"><tspan fill="#8fb4ff">uio_in[1:0]</tspan><tspan fill="#aab6d3"> selects one</tspan></text>
   <rect x="318" y="528" width="182" height="36" rx="9" fill="#101a33" stroke="#2a3a66"/><text x="332" y="551" xml:space="preserve"><tspan fill="#8fb4ff">86 × 68 µm</tspan><tspan fill="#aab6d3"> each</tspan></text>
-  <rect x="510" y="528" width="178" height="36" rx="9" fill="#101a33" stroke="#2a3a66"/><text x="524" y="551" xml:space="preserve"><tspan fill="#3ddc84">LVS · precheck</tspan><tspan fill="#aab6d3"> clean</tspan></text>
+  <rect x="510" y="528" width="206" height="36" rx="9" fill="#101a33" stroke="#2a3a66"/><text x="524" y="551" xml:space="preserve"><tspan fill="#3ddc84">LVS · precheck</tspan><tspan fill="#aab6d3"> clean</tspan></text>
 </g>
 
 <rect x="%(fx)d" y="%(fy)d" width="%(fw)d" height="%(fh)d" rx="18" fill="#141d38" stroke="#2c3d70" stroke-width="2"/>
