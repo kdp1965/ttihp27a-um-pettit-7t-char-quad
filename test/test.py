@@ -10,38 +10,31 @@ that needs a ring to oscillate):
   slot 1  ring 7T   in reset uo_out[7:2] echoes ui_in[7:2]; an idle selection leaves the
                     divider at 0 with rst_n high
   slot 2  ring PDK  the same
-  slot 3  MicroCPU  reset, the init words, then random words checked against the model
-                    (test/microcpu.py, the MicroCPU repository's), word by word
+  slot 3  shmoo PDK the shmoo's checks again (the reduced variant: its missing paths' flags
+                    read 0, which these checks expect of every flag anyway)
 """
-import os
-import random
-import sys
-
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge, Timer
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-from microcpu import Model, assemble  # noqa: E402
-
-SHMOO, RING_7T, RING_PDK, CPU = 0, 1, 2, 3
+SHMOO, RING_7T, RING_PDK, SHMOO_PDK = 0, 1, 2, 3
 CLK = 20  # ns, the host clock of the shmoo and ring tests
 
-_clock = None
+_clock = None   # the running clock's task; cocotb cancels it at the end of every test
 
 
 def clock(dut):
+    """a fresh clock for this test (a clock started in an earlier test is gone: cocotb
+    cancels every task at a test's end, and with no clock the simulator runs out of events
+    and ends, which looked like a tile failure once)"""
     global _clock
-    if _clock is None:
-        _clock = Clock(dut.clk, CLK, unit="ns")
-        _clock.start()
+    _clock = cocotb.start_soon(Clock(dut.clk, CLK, unit="ns").start())
 
 
 def no_clock(dut):
     global _clock
     if _clock is not None:
-        _clock.stop()
+        _clock.cancel()
         _clock = None
     dut.clk.value = 0
 
@@ -55,7 +48,7 @@ async def reset(dut, slot):
     """select the slot and reset it; clk is the bench's Clock"""
     select(dut, slot)
     clock(dut)
-    dut.ui_in.value = 0x80 if slot == SHMOO else 0
+    dut.ui_in.value = 0x80 if slot in (SHMOO, SHMOO_PDK) else 0
     dut.rst_n.value = 0
     await Timer(3 * CLK, unit="ns")
     dut.rst_n.value = 1
@@ -67,7 +60,7 @@ def check_uio(dut):
     assert int(dut.uio_oe.value) == 0 and int(dut.uio_out.value) == 0, "uio driven"
 
 
-# ---- the shmoo (slot 0): its bench's protocol -----------------------------------------------
+# ---- the shmoos (slots 0 and 3): their bench's protocol -----------------------------------------------
 
 async def edge(dut):
     await RisingEdge(dut.clk)
@@ -102,9 +95,8 @@ async def flags(dut):
     return (p1 >> 1) & 0xF, (p0 >> 2) & 0xF, (p0 >> 6) & 1, (p0 >> 7) & 1, (p1 >> 5) & 7
 
 
-@cocotb.test()
-async def test_shmoo_pages_load_and_clear(dut):
-    await reset(dut, SHMOO)
+async def shmoo_checks(dut, slot):
+    await reset(dut, slot)
     assert await flags(dut) == (0, 0, 0, 0, 0), await flags(dut)
     await load(dut, 5, 2)
     assert await flags(dut) == (0, 0, 0, 0, 5), await flags(dut)
@@ -115,6 +107,16 @@ async def test_shmoo_pages_load_and_clear(dut):
     await clear(dut)
     assert (await flags(dut))[4] == 3
     check_uio(dut)
+
+
+@cocotb.test()
+async def test_shmoo_7t_pages_load_and_clear(dut):
+    await shmoo_checks(dut, SHMOO)
+
+
+@cocotb.test()
+async def test_shmoo_pdk_pages_load_and_clear(dut):
+    await shmoo_checks(dut, SHMOO_PDK)
 
 
 # ---- the rings (slots 1 and 2): their bench's checks ---------------------------------------
@@ -161,82 +163,12 @@ async def test_ring_pdk(dut):
     await ring_checks(dut, RING_PDK)
 
 
-# ---- the MicroCPU (slot 3): its bench's word protocol, the clock driven by hand -------------
-
-HALF = 10  # ns
-
-
-async def cpu_reset(dut):
-    no_clock(dut)
-    select(dut, CPU)
-    dut.clk.value = 0
-    dut.ui_in.value = 0
-    dut.rst_n.value = 0
-    await Timer(HALF, unit="ns")
-    dut.rst_n.value = 1
-    await Timer(HALF, unit="ns")
-
-
-async def word(dut, m, w, what, check=True):
-    """Four clocks (the MicroCPU bench's): w is ui_in for an instruction, the 12-bit address
-    after a JMP; check=False while the registers are not known yet."""
-    lo = int(dut.uo_out.value)
-    assert lo == m.pc & 0xFF, "%s: PC[7:0] %02x, model PC %03x" % (what, lo, m.pc)
-    operand = m.pend
-    old = list(m.r)
-    m.step(w)
-    wr = () if operand else (w & 3,) if (w >> 4) == 8 and (w & 0xC) else ((), (), (2, 3), (3,))[w & 3] if (w & 0xF8) == 0xF8 else ()
-    r32 = [(old[k] & 0xE) | (m.r[k] & 1) if k in wr else old[k] for k in (2, 3)]
-    r32 = (r32[1] << 4) | r32[0]
-    for ph in range(4):
-        dut.ui_in.value = ((w >> (3 * ph)) & 7) if operand else w
-        await Timer(HALF, unit="ns")
-        if ph == 3:
-            v = int(dut.uo_out.value) if check else int(str(dut.uo_out.value)[-4:], 2) | (m.a << 4)
-            assert v == (m.a << 4) | (m.pc >> 8), \
-                "%s after %03x: A %x PC[11:8] %x, model %x %x" % (what, w, v >> 4, v & 15, m.a, m.pc >> 8)
-        dut.clk.value = 1
-        await Timer(HALF, unit="ns")
-        if ph == 0 and check:
-            got32 = int(dut.uo_out.value)
-            assert got32 == r32, "%s, %03x: {R3, R2} %02x, expected %02x" % (what, w, got32, r32)
-        if ph == 2 and check:
-            f = int(dut.uo_out.value) >> 4 & 3
-            assert f == (m.z << 1) | m.c, "%s after %03x: Z C = %d %d, model %d %d" % (what, w, f >> 1, f & 1, m.z, m.c)
-        if ph == 3:
-            port = int(dut.uo_out.value) if check else m.port
-            assert port == m.port, "%s after %03x: {R1, R0} %02x, model %02x" % (what, w, port, m.port)
-        dut.clk.value = 0
-    await Timer(1, unit="ns")
-
-
-INIT = assemble("LDI 0\n ST R0\n ST R1\n ST R2\n ST R3\n ADI 0")
-
-
-@cocotb.test()
-async def test_microcpu_random_words(dut):
-    await cpu_reset(dut)
-    m = Model()
-    for i, w in enumerate(INIT):
-        await word(dut, m, w, "init %d" % i, check=False)
-    rng = random.Random(1)
-    steps = int(os.environ.get("STEPS", "400"))
-    for i in range(steps):
-        if m.pend:
-            w = rng.randrange(4096)
-        else:
-            w = rng.randrange(256) if rng.random() < 0.5 else rng.randrange(0xA0)
-        await word(dut, m, w, "word %d" % i)
-    check_uio(dut)
-    dut._log.info("%d random words: PC, flags, A and {R1, R0} equal to the model", steps)
-
-
 # ---- the selection -------------------------------------------------------------------------
 
 @cocotb.test()
 async def test_selection(dut):
-    """the same pins read differently by slot: the rings echo ui_in[7:2] in reset, the shmoo
-    shows its page, the MicroCPU its PC; an unselected tile's inputs are 0"""
+    """the same pins read differently by slot: the rings echo ui_in[7:2] in reset, the
+    shmoos show their page; an unselected tile's inputs are 0"""
     no_clock(dut)
     dut.clk.value = 0
     dut.rst_n.value = 0
@@ -245,10 +177,8 @@ async def test_selection(dut):
         select(dut, slot)
         await Timer(20, unit="ns")
         assert int(dut.uo_out.value) >> 2 == 0xE4 >> 2, "slot %d: 0x%02x" % (slot, int(dut.uo_out.value))
-    select(dut, SHMOO)
-    await Timer(20, unit="ns")
-    assert int(dut.uo_out.value) == 0, "shmoo page 0 in reset: 0x%02x" % int(dut.uo_out.value)
-    select(dut, CPU)
-    await Timer(20, unit="ns")
-    assert int(dut.uo_out.value) == 0, "MicroCPU PC in reset: 0x%02x" % int(dut.uo_out.value)
+    for slot in (SHMOO, SHMOO_PDK):
+        select(dut, slot)
+        await Timer(20, unit="ns")
+        assert int(dut.uo_out.value) == 0, "slot %d, shmoo page 0 in reset: 0x%02x" % (slot, int(dut.uo_out.value))
     check_uio(dut)

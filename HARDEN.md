@@ -1,8 +1,10 @@
-# Building the four-micro-tile tile
+# Building the characterization tile
 
-The 1x1 tile `tt_um_pettit_micro_quad` is the shuttle's generic micro tile container with
-four of Ken's micro tiles in its slots: the shmoo and the ring oscillators on Michael
-Bell's sg13cmos5l7t library, the same rings on the PDK's cells, and the MicroCPU on 7T.
+The 1x1 tile `tt_um_pettit_7t_char_quad` (first `tt_um_pettit_micro_quad`, the repository
+ttihp27a-um-pettit-micro-quad, renamed the day after) is the shuttle's generic micro tile
+container with four of Ken's micro tiles in its slots: the shmoo and the ring oscillators
+on Michael Bell's sg13cmos5l7t library, and the same two on the PDK's cells (the first
+assembly had the MicroCPU on 7T in the fourth slot; the second, below, the PDK shmoo).
 The point of holding them in one tile of our own rather than submitting four micro tiles:
 the shuttle groups micro tiles four at a time in submission order, so a stock/7T pair would
 land wherever the queue puts it; here the pair sits on one die, 28 um apart, measured by
@@ -51,14 +53,14 @@ IHP macro halos of 1.8 um), run tag c1.
 | router iterations | 4 (40 14 16 0) | |
 | `collect`'s check of the views | passed: nothing of the container in a slot, vias on every stripe, the filler fits | |
 
-The assembled tile, `tt_um_pettit_micro_quad` (`harden/out/`, promoted to `local_build/`):
+The assembled tile, `tt_um_pettit_7t_char_quad` (`harden/out/`, promoted to `local_build/`):
 
 | | |
 |---|---|
 | slot 0, (0, 0) | `tt_um_pettit_shmoo_7t` |
 | slot 1, (115.68, 0) mirrored | `tt_um_pettit_ringosc_7t` |
 | slot 2, (0, 69.84) | `tt_um_pettit_ringosc` |
-| slot 3, (115.68, 69.84) mirrored | `tt_um_pettit_microcpu_7t` |
+| slot 3, (115.68, 69.84) mirrored | `tt_um_pettit_microcpu_7t` (the first assembly) |
 | LVS (Magic extraction, netgen, the PDK's and the 7T library's SPICE models) | circuits match uniquely |
 | the shuttle's precheck (1x1 template) | passed |
 | the gate-level bench (both libraries' Verilog models) | 5/5: the shmoo's pages, load and clear; both ring tiles' echo and idle selections; 400 random MicroCPU words against the model; the selection |
@@ -73,3 +75,38 @@ To replace a micro tile: its views into `macros/`, the table in `macros/SOURCES.
 `make -C harden assemble lvs precheck gl promote` (the container run is reused). To rebuild
 the container (a tools update, another LibreLane): `make -C harden prepare container filler
 collect` first; `prepare` wipes `harden/build/`.
+
+## The second assembly: the PDK shmoo in slot 3 (2026-12-29)
+
+Ken's plan became two tiles, one characterizing the library and one holding projects, so
+the MicroCPU left slot 3 for the projects tile and the shmoo on the PDK's cells took it:
+`tt_um_pettit_shmoo`, the reduced variant of the shmoo core (ttihp27a-um-pettit-shmoo-7t,
+run s3: the full design is 96% of the micro tile on the PDK's cells, whose flop is 49 um2
+to the 7T's 30; 3-bit LFSRs, the rings of 2, 4, 8 and 12 inverters, the setup paths of 2,
+4 and 16, the hold taps at 2, 4 and 6 buffers; 3948 um2, 81.0%, hold +0.080 ns, clean,
+`check_micro_tile` OK, precheck passed, gate-level 2 pass 5 skip). The tile and the
+repository were renamed `tt_um_pettit_7t_char_quad` / ttihp27a-um-pettit-7t-char-quad at
+the same time.
+
+The container run c1 is reused: the placeholder slots are generic, so `assemble` with the
+new `SLOTS` and top name is the whole rebuild (its views into `macros/`, the table in
+`macros/SOURCES.md`, the instance in `src/`, the bench's slot 3 test now the shmoo's checks
+on that slot).
+
+| | |
+|---|---|
+| slot 3, (115.68, 69.84) mirrored | `tt_um_pettit_shmoo` |
+| LVS | circuits match uniquely |
+| the shuttle's precheck (1x1 template) | passed |
+| the gate-level bench | 5/5: both shmoos' pages, load and clear; both ring tiles' echo and idle selections; the selection |
+
+Two things the rebuild taught. `build.py lvs` takes the SPICE models, the Magic rc file
+and the netgen setup from the container run's `resolved.json`, which holds absolute paths
+under the repository's directory at the time of the run; after the rename they pointed at
+a directory that no longer existed, so `relocated()` now maps them to the repository's
+current directory. And the bench's clock: it kept one `Clock` object for all tests and only
+started it once, but cocotb cancels every task at a test's end, so the second test that
+needed the clock (the PDK shmoo's, after the 7T shmoo's) ran with none, the simulator ran
+out of events and ended, and the three tests after it failed at 0 ns; a clock is now
+started in every test that needs one. The first assembly's bench passed 5/5 only because
+one test used the clock.

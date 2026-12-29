@@ -1,4 +1,4 @@
-# Four micro tiles in one: the sg13cmos5l7t library against the PDK's
+# The 7T characterization tile: four micro tiles, the sg13cmos5l7t library against the PDK's
 
 [![gds](../../actions/workflows/gds.yaml/badge.svg)](../../actions/workflows/gds.yaml)
 [![test](../../actions/workflows/test.yaml/badge.svg)](../../actions/workflows/test.yaml)
@@ -6,19 +6,23 @@
 
 A 1x1 Tiny Tapeout tile for the ttihp27a shuttle (IHP sg13cmos5l) that holds four micro
 tiles in the shuttle's own generic micro tile container, unchanged: `uio_in[1:0]` selects
-the one that gets the clock, the reset and the inputs and drives the outputs. The four are
-an A/B experiment on Michael Bell's seven-track cell library
+the one that gets the clock, the reset and the inputs and drives the outputs. The four
+characterize Michael Bell's seven-track cell library
 ([ihp-cmos5l-7t](https://github.com/MichaelBell/ihp-cmos5l-7t), `sg13cmos5l7t`) against the
-PDK's `sg13cmos5l_stdcell`, on one die and measured by the same host:
+PDK's `sg13cmos5l_stdcell`: two test structures, each in both libraries, on one die and
+measured by the same host:
 
 | slot | micro tile | library | repository |
 |---|---|---|---|
 | 0 | `tt_um_pettit_shmoo_7t`: the flop and the latch at speed, from an on-tile clock | 7T | ttihp27a-um-pettit-shmoo-7t |
 | 1 | `tt_um_pettit_ringosc_7t`: ring oscillators of every cell type | 7T | ttihp27a-um-pettit-ringosc-7t |
 | 2 | `tt_um_pettit_ringosc`: the same rings | PDK | ttihp27a-um-pettit-ringosc-7t (its `SCL=sg13cmos5l_stdcell` build) |
-| 3 | `tt_um_pettit_microcpu_7t`: the MicroCPU | 7T | ttihp27a-um-pettit-microcpu-7t |
+| 3 | `tt_um_pettit_shmoo`: the same shmoo, reduced to fit the PDK's bigger flop (rings of 2, 4, 8, 12 inverters; setup paths 2, 4, 16; hold taps 2, 4, 6; 3-bit LFSRs) | PDK | ttihp27a-um-pettit-shmoo-7t (its `SCL=sg13cmos5l_stdcell` build) |
 
-The PDK twin of the MicroCPU, `tt_um_pettit_microcpu`, is its own micro tile project.
+The 7T tiles are the full designs; the PDK ring tile is the same design, and the PDK shmoo
+keeps every test structure with fewer points, so the parts both have compare directly.
+(The MicroCPU, a real design on the 7T cells, had this slot first; it goes with the
+projects tile instead.)
 
 ## How it is built
 
@@ -41,15 +45,16 @@ for these four tiles, and submits the result as a custom GDS:
 5. `make -C harden promote`: `local_build/`, which the gds workflow publishes through
    `custom_gds`.
 
-`HARDEN.md` is the log. `src/tt_um_pettit_micro_quad.v` is the container with the tiles'
+`HARDEN.md` is the log. `src/tt_um_pettit_7t_char_quad.v` is the container with the tiles'
 names, the reference for what the tile does; nothing is synthesized from it.
 
 ## Measuring it
 
 Each micro tile's repository has the host side (`host/`, MicroPython on the demo board's
-RP2): its class takes the slot as a parameter (`Ring(tt, slot=1)`, `Shmoo(tt, slot=0)`), sets
+RP2): its class takes the slot as a parameter (`Ring(tt, slot=1)`, `Shmoo(tt, slot=0)`,
+`Shmoo(tt, slot=3, variant="pdk")`), sets
 `uio_in[1:0]` and drives the tile through `ui_in`/`uo_out` as if it were alone. The project
-to enable on the board is this one, `tt_um_pettit_micro_quad`.
+to enable on the board is this one, `tt_um_pettit_7t_char_quad`.
 
 ## Layout
 

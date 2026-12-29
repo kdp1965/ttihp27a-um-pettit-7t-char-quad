@@ -2,9 +2,9 @@ VERSION 5.7 ;
   NOWIREEXTENSIONATPIN ON ;
   DIVIDERCHAR "/" ;
   BUSBITCHARS "[]" ;
-MACRO tt_um_pettit_micro_quad
+MACRO tt_um_pettit_7t_char_quad
   CLASS BLOCK ;
-  FOREIGN tt_um_pettit_micro_quad ;
+  FOREIGN tt_um_pettit_7t_char_quad ;
   ORIGIN 0.000 0.000 ;
   SIZE 202.080 BY 154.980 ;
   PIN VGND
@@ -516,6 +516,6 @@ MACRO tt_um_pettit_micro_quad
         RECT 168.240 3.350 187.300 151.630 ;
         RECT 29.660 1.955 187.300 3.350 ;
   END
-END tt_um_pettit_micro_quad
+END tt_um_pettit_7t_char_quad
 END LIBRARY
 

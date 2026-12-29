@@ -1,5 +1,5 @@
 {
-  "top": "tt_um_pettit_micro_quad",
+  "top": "tt_um_pettit_7t_char_quad",
   "container_run": "build/ihp-sg13cmos5l/tt_um_microtile_container/src/runs/c1",
   "container_metrics": {
     "route__drc_errors": 0,
@@ -16,6 +16,6 @@
     "0": "tt_um_pettit_shmoo_7t",
     "1": "tt_um_pettit_ringosc_7t",
     "2": "tt_um_pettit_ringosc",
-    "3": "tt_um_pettit_microcpu_7t"
+    "3": "tt_um_pettit_shmoo"
   }
 }

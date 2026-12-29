@@ -31,13 +31,13 @@ sys.path.insert(0, os.path.join(ROOT, "tt"))
 import micro_container as mc  # noqa: E402
 
 PDK = "ihp-sg13cmos5l"
-TOP = "tt_um_pettit_micro_quad"
+TOP = "tt_um_pettit_7t_char_quad"
 # The micro tiles by slot (uio_in[1:0] = 0, 1, 2, 3): macros/<macro>.{gds,lef,nl.v,pnl.v}
 SLOTS = [
     "tt_um_pettit_shmoo_7t",
     "tt_um_pettit_ringosc_7t",
     "tt_um_pettit_ringosc",
-    "tt_um_pettit_microcpu_7t",
+    "tt_um_pettit_shmoo",
 ]
 MACROS = os.path.join(ROOT, "macros")
 BUILD = os.path.join(HERE, "build")
@@ -111,10 +111,22 @@ def assemble():
     print(f"{OUT}: {TOP}.gds/.lef/.nl.v/.pnl.v from {record['container_run']}, slots " + ", ".join(SLOTS))
 
 
+def relocated(resolved):
+    """The container run's resolved paths, with the repository's directory at the time of
+    the run replaced by its directory now (the overlay PDK, the Magic and netgen setups live
+    under it; the repository was renamed once)."""
+    old = resolved["PDK_ROOT"]
+    if not old.endswith(os.sep + "pdk") or old == os.path.join(ROOT, "pdk"):
+        return resolved
+    stale = old[: -len(os.sep + "pdk")]
+    fix = lambda v: v.replace(stale, ROOT) if isinstance(v, str) else [fix(x) for x in v] if isinstance(v, list) else v
+    return {k: fix(v) for k, v in resolved.items()}
+
+
 def lvs():
     run = mc.last_run(PDK, mc.GENERIC_CONTAINER)
     with open(os.path.join(run, "resolved.json")) as f:
-        resolved = json.load(f)
+        resolved = relocated(json.load(f))
     spice = list(resolved["CELL_SPICE_MODELS"]) + [SPICE_7T]
     for s in spice:
         if not os.path.exists(s):

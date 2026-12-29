@@ -1,23 +1,23 @@
 # Tiny Tapeout project information
 project:
-  title:        "Four micro tiles: the sg13cmos5l7t library against the PDK's"
+  title:        "Characterizing the sg13cmos5l7t library: four micro tiles against the PDK's cells"
   author:       "Ken Pettit"
   discord:      ""
-  description:  "A 1x1 tile holding four micro tiles in the shuttle's generic container: the shmoo (7T flop and latch at speed), ring oscillators in 7T and in the PDK's cells, and the MicroCPU in 7T; uio_in[1:0] selects one"
+  description:  "A 1x1 tile holding four micro tiles in the shuttle's generic container: the shmoo (the flop and the latch at speed) and ring oscillators of every cell type, each in Michael Bell's seven-track cells and in the PDK's; uio_in[1:0] selects one"
   language:     "Verilog"
-  clock_hz:     0            # the selected micro tile's: the rings and the shmoo clock themselves, the MicroCPU takes any clock to 50 MHz
+  clock_hz:     0            # the rings and the shmoos clock themselves; clk only steps the shmoos' command register
 
   # How many tiles your design occupies? A single tile is about 167x108 uM.
   tiles: "1x1"
 
   # Your top module name must start with "tt_um_". Make it unique by including your github username:
-  top_module:  "tt_um_pettit_micro_quad"
+  top_module:  "tt_um_pettit_7t_char_quad"
 
   # List your project's source files here.
   # Source files must be in ./src and you must list each source file separately, one per line.
   # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
-    - "tt_um_pettit_micro_quad.v"
+    - "tt_um_pettit_7t_char_quad.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).

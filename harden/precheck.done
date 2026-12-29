@@ -1,2 +1,1 @@
-INFO: using def template ../tech/ihp-sg13cmos5l/def/tt_block_1x1_pgvdd.def
-INFO: Precheck passed for /Users/Ken2/projects/tiny_tapeout/ttihp27a/ttihp27a-um-pettit-micro-quad/harden/precheck_tmp/gds/tt_um_pettit_micro_quad.gds! 🎉
+precheck tt_um_pettit_7t_char_quad: PASSED (1x1 template; the second assembly, 2026-12-29)

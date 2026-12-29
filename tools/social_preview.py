@@ -19,7 +19,7 @@ SLOTS = [  # slot, name, library, what, tile centre in die fractions (x from lef
     (0, "shmoo_7t", "7T", "the flop and the latch at speed", 43.2 / DIE_W, 1 - 34.02 / DIE_H),
     (1, "ringosc_7t", "7T", "ring oscillators of every cell type", 158.88 / DIE_W, 1 - 34.02 / DIE_H),
     (2, "ringosc", "PDK", "the same rings in the PDK's cells", 43.2 / DIE_W, 1 - 103.86 / DIE_H),
-    (3, "microcpu_7t", "7T", "the MicroCPU, a 4-bit processor", 158.88 / DIE_W, 1 - 103.86 / DIE_H),
+    (3, "shmoo", "PDK", "the same shmoo in the PDK's cells", 158.88 / DIE_W, 1 - 103.86 / DIE_H),
 ]
 
 
@@ -76,7 +76,7 @@ svg = """<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/
 <text x="72" y="78" class="m b" font-size="17" fill="#8fb4ff" letter-spacing="3.5">TINY TAPEOUT · IHP SG13CMOS5L · ONE 1×1 TILE</text>
 <text x="70" y="158" class="s b" font-size="66" fill="url(#title)" letter-spacing="-1.5">Four Micro Tiles,</text>
 <text x="70" y="226" class="s b" font-size="66" fill="url(#title)" letter-spacing="-1.5">Two Cell Libraries</text>
-<text x="72" y="276" class="s" font-size="23" fill="#d5dcec">The shuttle's micro tile container holding an A/B experiment:</text>
+<text x="72" y="276" class="s" font-size="23" fill="#d5dcec">The shuttle's micro tile container holding a characterization pair:</text>
 <text x="72" y="306" class="s" font-size="23" fill="#d5dcec"><tspan class="b" fill="#ffffff">Michael Bell's seven-track cells</tspan> against the PDK's.</text>
 
 %(legend)s
@@ -93,7 +93,7 @@ svg = """<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/
 %(callouts)s
 <text x="%(cx)d" y="%(cy)d" class="m" font-size="15" text-anchor="middle" xml:space="preserve"><tspan class="b" fill="#c9d6ff">the assembled tile</tspan><tspan fill="#7c88a3"> · 202 × 155 µm</tspan></text>
 
-<text x="72" y="611" class="m b" font-size="15" fill="#c3cde0">github.com/kdp1965/ttihp27a-um-pettit-micro-quad</text>
+<text x="72" y="611" class="m b" font-size="15" fill="#c3cde0">github.com/kdp1965/ttihp27a-um-pettit-7t-char-quad</text>
 <text x="1208" y="611" class="m" font-size="15" text-anchor="end" xml:space="preserve"><tspan fill="#7c88a3">the cells: </tspan><tspan class="b" fill="#e6ecf8">github.com/MichaelBell/ihp-cmos5l-7t</tspan></text>
 </svg>
 """ % dict(img=img, x=X, y=Y, w=W, h=H, fx=X - 22, fy=Y - 22, fw=W + 44, fh=H + 44,

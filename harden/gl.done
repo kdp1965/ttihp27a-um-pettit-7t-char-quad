@@ -1,6 +1,1 @@
-                                                        ** test.test_shmoo_pages_load_and_clear   PASS         165.00           0.02      10985.11  **
-                                                        ** test.test_ring_7t                      PASS        1680.00           0.00    3900176.57  **
-                                                        ** test.test_ring_pdk                     PASS        1680.00           0.00    4568830.62  **
-                                                        ** test.test_microcpu_random_words        PASS       32906.00           0.09     375354.86  **
-                                                        ** test.test_selection                    PASS          80.00           0.00     335488.62  **
-                                                        ** TESTS=5 PASS=5 FAIL=0 SKIP=0                      36511.00           0.10     349176.95  **
+gate-level tt_um_pettit_7t_char_quad: TESTS=5 PASS=5 (the second assembly, 2026-12-29)
