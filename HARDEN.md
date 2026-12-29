@@ -110,3 +110,19 @@ needed the clock (the PDK shmoo's, after the 7T shmoo's) ran with none, the simu
 out of events and ended, and the three tests after it failed at 0 ns; a clock is now
 started in every test that needs one. The first assembly's bench passed 5/5 only because
 one test used the clock.
+
+## The third assembly: the pairs in columns (2026-12-29)
+
+Ken: the 7T shmoo belongs below the PDK shmoo, not diagonal from it. So slots 2 and 3
+swapped: slot 2 (0, 69.84) is `tt_um_pettit_shmoo` above the 7T shmoo in slot 0, slot 3
+(115.68, 69.84) is `tt_um_pettit_ringosc` above the 7T rings in slot 1; the select's bit 1
+is now the library and bit 0 the structure. The same rebuild as the second assembly
+(`SLOTS`, the two instances, the bench's constants, the tables).
+
+| | |
+|---|---|
+| slot 2, (0, 69.84) | `tt_um_pettit_shmoo` |
+| slot 3, (115.68, 69.84) mirrored | `tt_um_pettit_ringosc` |
+| LVS | circuits match uniquely |
+| the shuttle's precheck (1x1 template) | passed |
+| the gate-level bench | 5/5 |

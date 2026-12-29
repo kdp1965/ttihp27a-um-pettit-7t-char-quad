@@ -3,7 +3,7 @@ project:
   title:        "Characterizing the sg13cmos5l7t library: four micro tiles against the PDK's cells"
   author:       "Ken Pettit"
   discord:      ""
-  description:  "A 1x1 tile holding four micro tiles in the shuttle's generic container: the shmoo (the flop and the latch at speed) and ring oscillators of every cell type, each in Michael Bell's seven-track cells and in the PDK's; uio_in[1:0] selects one"
+  description:  "A 1x1 tile holding four micro tiles in the shuttle's generic container: the shmoo (the flop and the latch at speed) and ring oscillators of every cell type, each in Michael Bell's seven-track cells and in the PDK's; uio_in[1:0] selects one: bit 1 the library (0 7T, 1 PDK), bit 0 the structure (0 shmoo, 1 rings)"
   language:     "Verilog"
   clock_hz:     0            # the rings and the shmoos clock themselves; clk only steps the shmoos' command register
 

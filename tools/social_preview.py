@@ -18,8 +18,8 @@ PB, PBG, PS = "#8fb4ff", "#10203f", "#4f6bd8"          # the PDK badge
 SLOTS = [  # slot, name, library, what, tile centre in die fractions (x from left, y from top)
     (0, "shmoo_7t", "7T", "the flop and the latch at speed", 43.2 / DIE_W, 1 - 34.02 / DIE_H),
     (1, "ringosc_7t", "7T", "ring oscillators of every cell type", 158.88 / DIE_W, 1 - 34.02 / DIE_H),
-    (2, "ringosc", "PDK", "the same rings in the PDK's cells", 43.2 / DIE_W, 1 - 103.86 / DIE_H),
-    (3, "shmoo", "PDK", "the same shmoo in the PDK's cells", 158.88 / DIE_W, 1 - 103.86 / DIE_H),
+    (2, "shmoo", "PDK", "the same shmoo in the PDK's cells", 43.2 / DIE_W, 1 - 103.86 / DIE_H),
+    (3, "ringosc", "PDK", "the same rings in the PDK's cells", 158.88 / DIE_W, 1 - 103.86 / DIE_H),
 ]
 
 

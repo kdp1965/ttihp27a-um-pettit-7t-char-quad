@@ -9,15 +9,15 @@ that needs a ring to oscillate):
                     clear keeps the configuration
   slot 1  ring 7T   in reset uo_out[7:2] echoes ui_in[7:2]; an idle selection leaves the
                     divider at 0 with rst_n high
-  slot 2  ring PDK  the same
-  slot 3  shmoo PDK the shmoo's checks again (the reduced variant: its missing paths' flags
+  slot 2  shmoo PDK the shmoo's checks again (the reduced variant: its missing paths' flags
                     read 0, which these checks expect of every flag anyway)
+  slot 3  ring PDK  the same as slot 1
 """
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge, Timer
 
-SHMOO, RING_7T, RING_PDK, SHMOO_PDK = 0, 1, 2, 3
+SHMOO, RING_7T, SHMOO_PDK, RING_PDK = 0, 1, 2, 3   # bit 1 the library, bit 0 the structure
 CLK = 20  # ns, the host clock of the shmoo and ring tests
 
 _clock = None   # the running clock's task; cocotb cancels it at the end of every test
@@ -60,7 +60,7 @@ def check_uio(dut):
     assert int(dut.uio_oe.value) == 0 and int(dut.uio_out.value) == 0, "uio driven"
 
 
-# ---- the shmoos (slots 0 and 3): their bench's protocol -----------------------------------------------
+# ---- the shmoos (slots 0 and 2): their bench's protocol -----------------------------------------------
 
 async def edge(dut):
     await RisingEdge(dut.clk)
@@ -119,7 +119,7 @@ async def test_shmoo_pdk_pages_load_and_clear(dut):
     await shmoo_checks(dut, SHMOO_PDK)
 
 
-# ---- the rings (slots 1 and 2): their bench's checks ---------------------------------------
+# ---- the rings (slots 1 and 3): their bench's checks ---------------------------------------
 
 def ring_select(ring, length, div=0):
     return ring | (length << 3) | (div << 6)

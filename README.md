@@ -16,8 +16,12 @@ measured by the same host:
 |---|---|---|---|
 | 0 | `tt_um_pettit_shmoo_7t`: the flop and the latch at speed, from an on-tile clock | 7T | ttihp27a-um-pettit-shmoo-7t |
 | 1 | `tt_um_pettit_ringosc_7t`: ring oscillators of every cell type | 7T | ttihp27a-um-pettit-ringosc-7t |
-| 2 | `tt_um_pettit_ringosc`: the same rings | PDK | ttihp27a-um-pettit-ringosc-7t (its `SCL=sg13cmos5l_stdcell` build) |
-| 3 | `tt_um_pettit_shmoo`: the same shmoo, reduced to fit the PDK's bigger flop (rings of 2, 4, 8, 12 inverters; setup paths 2, 4, 16; hold taps 2, 4, 6; 3-bit LFSRs) | PDK | ttihp27a-um-pettit-shmoo-7t (its `SCL=sg13cmos5l_stdcell` build) |
+| 2 | `tt_um_pettit_shmoo`: the same shmoo, reduced to fit the PDK's bigger flop (rings of 2, 4, 8, 12 inverters; setup paths 2, 4, 16; hold taps 2, 4, 6; 3-bit LFSRs) | PDK | ttihp27a-um-pettit-shmoo-7t (its `SCL=sg13cmos5l_stdcell` build) |
+| 3 | `tt_um_pettit_ringosc`: the same rings | PDK | ttihp27a-um-pettit-ringosc-7t (its `SCL=sg13cmos5l_stdcell` build) |
+
+Bit 1 of the select is the library, bit 0 the structure, and the die is laid out the same
+way: the shmoos in the left column, the rings in the right, the 7T tile of each pair below
+its PDK twin.
 
 The 7T tiles are the full designs; the PDK ring tile is the same design, and the PDK shmoo
 keeps every test structure with fewer points, so the parts both have compare directly.
@@ -52,7 +56,7 @@ names, the reference for what the tile does; nothing is synthesized from it.
 
 Each micro tile's repository has the host side (`host/`, MicroPython on the demo board's
 RP2): its class takes the slot as a parameter (`Ring(tt, slot=1)`, `Shmoo(tt, slot=0)`,
-`Shmoo(tt, slot=3, variant="pdk")`), sets
+`Shmoo(tt, slot=2, variant="pdk")`), sets
 `uio_in[1:0]` and drives the tile through `ui_in`/`uo_out` as if it were alone. The project
 to enable on the board is this one, `tt_um_pettit_7t_char_quad`.
 

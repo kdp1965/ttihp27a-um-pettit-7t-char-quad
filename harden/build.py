@@ -36,8 +36,8 @@ TOP = "tt_um_pettit_7t_char_quad"
 SLOTS = [
     "tt_um_pettit_shmoo_7t",
     "tt_um_pettit_ringosc_7t",
-    "tt_um_pettit_ringosc",
     "tt_um_pettit_shmoo",
+    "tt_um_pettit_ringosc",
 ]
 MACROS = os.path.join(ROOT, "macros")
 BUILD = os.path.join(HERE, "build")
